@@ -28,3 +28,21 @@ jobs:
           name: newman-report
           path: reports/
           if-no-files-found: ignore
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-newman-${{ strategy.job-index }}
+          path: |
+            reports/newman-junit.xml
+          if-no-files-found: ignore
+
+  # Counts the tests above from their JUnit reports and publishes portfolio-stats.json, which keeps the
+  # portfolio (rbchy.github.io/rbchy, the resume, github.com/rbchy) up to date. Never turns CI red.
+  portfolio-stats:
+    needs: [newman]
+    permissions:
+      contents: write
+    uses: rbchy/rbchy/.github/workflows/portfolio-stats.yml@main
+    with:
+      files: "**/*.xml"
